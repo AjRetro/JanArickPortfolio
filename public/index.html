@@ -15,10 +15,10 @@
   <meta property="og:description" content="Gold/Espresso Edition · Multi-Plane Parallax Engine">
   <meta property="og:type" content="website">
 
-  <!-- Editorial Typography: Anton (Display) + Onest (Sans/Mono) -->
+  <!-- Editorial Typography: Anton (Display) + Onest (Sans) + JetBrains Mono (Telemetry) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Onest:wght@400;500;600;700&display=swap"
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;600;700&family=Onest:wght@400;500;600;700&display=swap"
     rel="stylesheet">
 
   <!-- Lenis Smooth Scroll -->
@@ -54,6 +54,7 @@
 
       --font-display: "Anton", sans-serif;
       --font-sans: "Onest", sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
 
       --gutter: 3rem;
       --max-width: 114rem;
@@ -4146,21 +4147,21 @@
         </div>
 
         <div class="metric-card magnetic-target" data-cursor-text="METRIC">
-          <div class="metric-val">100%</div>
+          <div class="metric-val" data-count-target="100" data-count-suffix="%">100%</div>
           <div class="metric-lbl">CCMS-SG Presidency</div>
           <div class="metric-sub">Elected leader representing the student body across Computer & Media Studies
             departments.</div>
         </div>
 
         <div class="metric-card magnetic-target" data-cursor-text="METRIC">
-          <div class="metric-val">6+</div>
+          <div class="metric-val" data-count-target="6" data-count-suffix="+">6+</div>
           <div class="metric-lbl">Deployed Systems</div>
           <div class="metric-sub">Production web applications, institutional software, and database services across
             cloud runtimes.</div>
         </div>
 
         <div class="metric-card magnetic-target" data-cursor-text="METRIC">
-          <div class="metric-val">1,200+</div>
+          <div class="metric-val" data-count-target="1200" data-count-suffix="+" data-count-comma="true">1,200+</div>
           <div class="metric-lbl">Users & Students Served</div>
           <div class="metric-sub">Active community reach through institutional portals, student governance, and civic
             initiatives.</div>
@@ -7095,7 +7096,40 @@
       })();
 
 
-            console.info("Jan Arick Alberto Portfolio Engine Active · 60fps Multi-Plane Pipeline");
+      /* --------------------------------------------------------------------------
+         ANIMATED IMPACT STAT COUNTERS
+         -------------------------------------------------------------------------- */
+      (function initStatCounters() {
+        const counters = document.querySelectorAll('[data-count-target]');
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!counters.length || reduced || !('IntersectionObserver' in window)) return;
+
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            obs.unobserve(el);
+            const target = parseInt(el.getAttribute('data-count-target'), 10);
+            const suffix = el.getAttribute('data-count-suffix') || '';
+            const useComma = el.getAttribute('data-count-comma') === 'true';
+            const dur = 1100;
+            const start = performance.now();
+
+            function step(now) {
+              const p = Math.min(1, (now - start) / dur);
+              const ease = 1 - Math.pow(1 - p, 3);
+              const val = Math.round(target * ease);
+              el.textContent = (useComma ? val.toLocaleString() : val) + suffix;
+              if (p < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+          });
+        }, { threshold: 0.35 });
+
+        counters.forEach((c) => obs.observe(c));
+      })();
+
+      console.info("Jan Arick Alberto Portfolio Engine Active · 60fps Multi-Plane Pipeline");
     })();
   </script>
 </body>
